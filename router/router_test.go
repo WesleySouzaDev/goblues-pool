@@ -25,3 +25,15 @@ func TestNew_RegistersHealth(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 }
+
+func TestNew_ServesSwagger(t *testing.T) {
+	app := testutil.NewApp(t)
+
+	assert.Equal(t, http.StatusOK, app.Do(t, http.MethodGet, "/swagger/index.html", nil, "").Code)
+
+	w := app.Do(t, http.MethodGet, "/swagger/doc.json", nil, "")
+	assert.Equal(t, http.StatusOK, w.Code)
+	for _, path := range []string{"/health", "/auth/register", "/auth/login", "/users/me", "BearerAuth"} {
+		assert.Contains(t, w.Body.String(), path)
+	}
+}

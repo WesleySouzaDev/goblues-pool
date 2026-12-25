@@ -57,6 +57,7 @@ handler/<recurso>/   um arquivo por operação + request.go + response.go
 middleware/          auth.go (JWT) e cors.go
 router/              router.go (engine e middlewares) e routes.go (rotas)
 docs/                gerado pelo swag; nunca editar à mão
+internal/testutil/   App de teste (router real + SQLite em t.TempDir()), Do, Data, RegisterUser
 db/                  arquivo SQLite; fora do git
 ```
 
@@ -168,6 +169,7 @@ _, err := jwt.ParseWithClaims(raw, claims,
 - Toda função nova nasce com o seu teste unitário.
 - Use `testify` (`require` para pré-condições, `assert` para verificações).
 - Teste handlers com `httptest` passando pelo router real, incluindo os middlewares.
+- Use `testutil.NewApp(t)` e `app.RegisterUser(t, email)` para montar o cenário.
 - Cada teste usa um banco próprio em `t.TempDir()`. Não use `:memory:`, porque cada conexão do pool abriria um banco diferente.
 - Todo endpoint protegido cobre: sucesso, entrada inválida, sem token e registro de outro usuário.
 
@@ -183,14 +185,3 @@ _, err := jwt.ParseWithClaims(raw, claims,
 2. `make test` passa.
 3. Se mudou rota, request ou response: `make docs` e inclua `docs/` na mudança.
 4. Se criou variável de ambiente: atualize o `.env.example` e a tabela acima.
-
-## Ordem para criar o projeto do zero
-
-Remova esta seção quando a base estiver pronta.
-
-1. `go mod init`, dependências nas versões da tabela, `.gitignore`, `.env.example` e `makefile`.
-2. `config/`: ambiente, logger e SQLite.
-3. `schemas/user.go`, helpers de `handler/`, `/health` e router com CORS.
-4. Cadastro, login, middleware JWT e `/users/me`, com testes.
-5. Swagger.
-6. Recursos do domínio, um por vez.

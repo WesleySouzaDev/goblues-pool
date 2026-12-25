@@ -7,6 +7,14 @@ import (
 	"goblues-pool/router"
 )
 
+// @title                       GoBlues Pool API
+// @version                     1.0
+// @description                 SaaS API for pool cleaning professionals.
+// @BasePath                    /api/v1
+// @securityDefinitions.apikey  BearerAuth
+// @in                          header
+// @name                        Authorization
+// @description                 Type "Bearer" followed by a space and the JWT token.
 func main() {
 	logger := config.GetLogger("main")
 
