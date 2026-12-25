@@ -1,0 +1,16 @@
+# binaries
+bin/
+
+# local database
+db/
+
+# environment
+.env
+
+# test / coverage
+*.out
+coverage.html
+
+# editors
+.vscode/
+.idea/
