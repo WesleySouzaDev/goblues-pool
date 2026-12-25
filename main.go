@@ -16,6 +16,10 @@ import (
 // @name                        Authorization
 // @description                 Type "Bearer" followed by a space and the JWT token.
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		os.Exit(runHealthcheck(os.Getenv))
+	}
+
 	logger := config.GetLogger("main")
 
 	cfg, err := config.Load()
