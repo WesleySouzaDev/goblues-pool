@@ -1,7 +1,12 @@
 package main
 
 import (
+	"context"
+	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"goblues-pool/config"
 	"goblues-pool/router"
@@ -28,10 +33,23 @@ func main() {
 		os.Exit(1)
 	}
 
-	r := router.New(cfg.Env, cfg.DB)
+	srv := &http.Server{
+		Addr:              ":" + cfg.Env.Port,
+		Handler:           router.New(cfg.Env, cfg.DB),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	logger.Infof("listening on :%s", cfg.Env.Port)
-	if err := r.Run(":" + cfg.Env.Port); err != nil {
+	if err := serve(ctx, srv, 10*time.Second); err != nil {
 		logger.Errorf("server stopped: %v", err)
 		os.Exit(1)
 	}
+
+	if sqlDB, err := cfg.DB.DB(); err == nil {
+		_ = sqlDB.Close()
+	}
+	logger.Infof("server stopped gracefully")
 }
