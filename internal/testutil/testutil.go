@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
@@ -100,4 +101,24 @@ func Data(t *testing.T, w *httptest.ResponseRecorder, v any) {
 	}
 	Decode(t, w, &envelope)
 	require.NoError(t, json.Unmarshal(envelope.Data, v), "data: %s", envelope.Data)
+}
+
+// DefaultPassword satisfies the password rules and is used by RegisterUser.
+const DefaultPassword = "Str0ng!pw"
+
+// RegisterUser creates an account through the real endpoint and returns its token and ID.
+func (a *App) RegisterUser(t *testing.T, email string) (string, uint) {
+	t.Helper()
+	w := a.Do(t, http.MethodPost, "/api/v1/auth/register",
+		map[string]string{"name": "Test User", "email": email, "password": DefaultPassword}, "")
+	require.Equal(t, http.StatusCreated, w.Code, w.Body.String())
+
+	var data struct {
+		Token string `json:"token"`
+		User  struct {
+			ID uint `json:"id"`
+		} `json:"user"`
+	}
+	Data(t, w, &data)
+	return data.Token, data.User.ID
 }

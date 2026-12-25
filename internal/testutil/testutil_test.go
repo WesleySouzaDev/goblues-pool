@@ -50,3 +50,15 @@ func TestNewApp_DoAndDecode(t *testing.T) {
 	Decode(t, app.Do(t, http.MethodPost, "/echo", nil, ""), &envelope)
 	assert.Contains(t, envelope, "data")
 }
+
+func TestRegisterUser(t *testing.T) {
+	app := NewApp(t)
+
+	token, id := app.RegisterUser(t, "helper@x.com")
+
+	assert.NotEmpty(t, token)
+	assert.NotZero(t, id)
+	w := app.Do(t, http.MethodPost, "/api/v1/auth/login",
+		map[string]string{"email": "helper@x.com", "password": DefaultPassword}, "")
+	assert.Equal(t, http.StatusOK, w.Code)
+}
