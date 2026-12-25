@@ -14,3 +14,17 @@ test:
 
 clear:
 	rm -rf bin/
+
+.PHONY: docker-build docker-test docker-up docker-down
+
+docker-build:
+	docker build -t goblues-pool:latest .
+
+docker-test:
+	docker build --target test .
+
+docker-up:
+	docker compose up -d --build --wait
+
+docker-down:
+	docker compose down

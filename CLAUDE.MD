@@ -38,16 +38,31 @@ make build   # gera o Swagger e compila em bin/server
 make docs    # swag init
 make test    # go test ./...
 make clear   # remove bin/
+
+make docker-test   # roda go vet + go test dentro do estágio de build
+make docker-build  # imagem final goblues-pool:latest
+make docker-up     # sobe via compose (lê JWT_SECRET e CORS_ALLOWED_ORIGINS do .env)
+make docker-down   # derruba (o volume db-data com o SQLite é mantido)
 ```
 
 O CLI do Swagger é instalado à parte: `go install github.com/swaggo/swag/cmd/swag@v1.16.6`
+
+### Docker
+
+- Imagem final `distroless/static:nonroot`: só o binário estático, sem shell, sem root. Não adicione pacotes nela.
+- O `HEALTHCHECK` chama `/app/server healthcheck` (o próprio binário), porque não há curl na imagem.
+- `docker stop` manda SIGTERM: o servidor faz graceful shutdown em até 10s (`stop_grace_period` do compose é 15s).
+- No compose o container é `read_only`; o único lugar gravável é o volume `db-data` em `/app/db`.
+- Arquivo novo que o build precise e esteja no `.dockerignore` deve ser liberado lá.
 
 Com a API no ar, o Swagger fica em `http://localhost:8080/swagger/index.html`.
 
 ## Estrutura
 
 ```
-main.go              carrega config e inicia o router
+main.go              carrega config, inicia o router e trata SIGTERM
+server.go            serve() com graceful shutdown
+healthcheck.go       subcomando `server healthcheck` usado pelo Docker
 config/              ambiente, logger, conexão SQLite e AutoMigrate
 schemas/             models do GORM e structs de resposta
 handler/             SendSuccess, SendError, ErrorResponse, ErrParamIsRequired

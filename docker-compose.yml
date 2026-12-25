@@ -1,0 +1,35 @@
+services:
+  api:
+    build:
+      context: .
+      target: final
+    image: goblues-pool:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      DB_PATH: /app/db/main.db
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required, see .env.example}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS is required, see .env.example}
+      # Go runtime: GC tightens before reaching the container memory limit.
+      # GOMAXPROCS already follows the CPU limit (cgroup aware since Go 1.25).
+      GOMEMLIMIT: 110MiB
+    volumes:
+      - db-data:/app/db
+    # Hardening: the binary only writes to the SQLite volume.
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 128M
+
+volumes:
+  db-data:

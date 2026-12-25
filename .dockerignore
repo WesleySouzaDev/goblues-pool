@@ -1,0 +1,16 @@
+# Only what the build needs goes into the context.
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+.env
+.env.*
+bin/
+db/
+*.out
+coverage.html
+*.md
+*.MD
+.vscode/
+.idea/
